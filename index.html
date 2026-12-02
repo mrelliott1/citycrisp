@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CityCrisp | Rep your block. Your way.</title>
+<meta name="description" content="Clean, minimal city tees with your neighborhood on the chest and a line that's all you. Every city. Every block. $32.">
+<meta property="og:title" content="CityCrisp | Rep your block. Your way.">
+<meta property="og:description" content="Personalized neighborhood tees for every city. Type your neighborhood, add your line.">
+<meta property="og:image" content="https://citycrisp.com/media/photo-friends-walking.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F1A30'/%3E%3Cpath d='M6 24V17h3v-4h3v4h2V9h3v15h2v-9h3v3h3v6z' fill='%23FF5A3C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<section id="top" class="hero">
+  <div class="hero-media" aria-hidden="true">
+    <video class="hero-vid is-on" src="media/hero-chicago.mp4" autoplay muted loop playsinline preload="auto"></video>
+    <video class="hero-vid" src="media/hero-nyc.mp4" muted loop playsinline preload="metadata"></video>
+    <video class="hero-vid" src="media/hero-la.mp4" muted loop playsinline preload="metadata"></video>
+    <video class="hero-vid" src="media/hero-miami.mp4" muted loop playsinline preload="metadata"></video>
+  </div>
+  <div class="hero-shade" aria-hidden="true"></div>
+
+  <header class="wrap nav">
+    <a href="#top" class="logo">CITYCRISP</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#cities">Shop cities</a>
+      <a href="#how">How it works</a>
+      <a href="#crews">Group orders</a>
+      <a href="#try" class="pill-light">Make yours</a>
+    </nav>
+  </header>
+
+  <div class="wrap hero-body">
+    <div class="hero-copy">
+      <div class="badge"><span class="dot"></span>NOW SHOWING: <span id="hero-city">CHICAGO</span></div>
+      <h1>Rep your block.<br><em>Your way.</em></h1>
+      <p>Clean, minimal tees with your neighborhood on the chest and a line that's all you. Every city. Every block.</p>
+      <div class="ctas">
+        <a href="#try" class="btn btn-coral">Make yours · $32</a>
+        <a href="#cities" class="btn btn-glass">Find your city</a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="hero-card-tee" id="hero-tee"></div>
+      <div class="hero-card-row"><strong id="hero-tee-name">Chicago tee</strong><span>$32</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span>NEIGHBORHOOD HERO ★ BORN &amp; RAISED ★ STILL LOOKING FOR PARKING ★ BLOCK PARTY COMMISSIONER ★ KNOWS A GUY ★&nbsp;</span>
+    <span>NEIGHBORHOOD HERO ★ BORN &amp; RAISED ★ STILL LOOKING FOR PARKING ★ BLOCK PARTY COMMISSIONER ★ KNOWS A GUY ★&nbsp;</span>
+  </div>
+</div>
+
+<section id="cities" class="wrap section">
+  <div class="section-head">
+    <h2>Find your city.<br><em>Then make it yours.</em></h2>
+  </div>
+  <div class="city-grid" id="city-grid"></div>
+</section>
+
+<section class="wrap split">
+  <img src="media/photo-friends-walking.jpg" alt="Friends in t-shirts walking down a city sidewalk" loading="lazy">
+  <div class="split-copy">
+    <h2>Wear where<br><em>you're from.</em></h2>
+    <p>Soft, everyday tees with a small, clean print. Not a souvenir: a shirt you actually wear to brunch, the game and the block party.</p>
+    <a href="#try" class="text-link">Design yours →</a>
+  </div>
+</section>
+
+<section id="how" class="band-cream">
+  <div class="wrap section steps">
+    <div class="step"><div class="num coral">1</div><h3>Pick your city</h3><p>Skylines, palms, or a clean type-only design for any town on the map.</p></div>
+    <div class="step"><div class="num blue">2</div><h3>Type your neighborhood</h3><p>Whatever you call home: Pilsen, Astoria, Echo Park, the cul-de-sac. It goes right on the chest.</p></div>
+    <div class="step"><div class="num">3</div><h3>Add your line</h3><p>Your claim to fame in a quiet italic. Stuck? Hit Surprise me.</p></div>
+  </div>
+</section>
+
+<section id="try" class="wrap section">
+  <h2>Try it on. <em class="coral-text">Go ahead.</em></h2>
+  <div class="maker">
+    <div class="maker-stage"><div id="maker-tee"></div></div>
+    <form class="maker-panel" id="maker" onsubmit="return false">
+      <div class="maker-head">
+        <div class="eyebrow">CITYCRISP</div>
+        <h3 id="maker-title">Chicago · Skyline Tee</h3>
+        <div class="price">$32</div>
+      </div>
+
+      <div class="field">
+        <span class="label">City design</span>
+        <div class="chips" id="city-picker"></div>
+      </div>
+
+      <div class="field">
+        <div class="label-row"><label for="nb">Your neighborhood</label><span id="nb-count">12/18</span></div>
+        <input id="nb" type="text" maxlength="18" value="Logan Square" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <div class="label-row"><label for="l2">Second line (optional)</label><span id="l2-count">18/28</span></div>
+        <input id="l2" type="text" maxlength="28" value="street ball legend" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <div class="label-row"><span class="label">Need inspiration?</span><button type="button" class="btn-outline" id="surprise">Surprise me</button></div>
+        <div class="chips" id="ideas"></div>
+      </div>
+
+      <div class="field">
+        <span class="label">Shirt color</span>
+        <div class="swatches" id="swatches"></div>
+      </div>
+
+      <a class="btn btn-navy btn-block" id="buy" href="#try">Make it yours · $32</a>
+      <p class="fine">Printed to order and shipped in about a week.</p>
+    </form>
+  </div>
+</section>
+
+<section class="band-cream">
+  <div class="wrap section">
+    <div class="section-head">
+      <h2>Seen on <em>the block.</em></h2>
+      <div class="muted">Tag <strong>@citycrisp</strong> to get featured</div>
+    </div>
+    <div class="photo-grid">
+      <img src="media/photo-friends-steps.jpg" alt="Three friends walking down stone steps" loading="lazy">
+      <img src="media/photo-four-friends.jpg" alt="Four friends standing in a city street" loading="lazy">
+      <img src="media/photo-group-selfie.jpg" alt="Group of friends taking a selfie outdoors" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section id="crews" class="wrap section crew-grid">
+  <div class="crew-card coral-bg">
+    <div class="eyebrow dark-coral">GROUP ORDERS</div>
+    <h2>Matching. <em>Not identical.</em></h2>
+    <p>Bachelor parties, rec leagues, run clubs, reunions. One design for the crew, a different line for every person.</p>
+    <a href="mailto:hello@citycrisp.com?subject=Crew%20order" class="btn btn-navy">Start a crew order</a>
+  </div>
+  <div class="crew-card sky-bg">
+    <div class="eyebrow dark-blue">NEIGHBORHOOD FUNDRAISERS</div>
+    <h2>Give back to <em>your block.</em></h2>
+    <p>Block clubs, schools and teams get their own code, and $5 from every shirt goes back to them.</p>
+    <a href="mailto:hello@citycrisp.com?subject=Fundraiser%20code" class="btn btn-navy">Get a code</a>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap footer-row">
+    <div>
+      <div class="logo dark">CITYCRISP</div>
+      <div class="muted">Made for every block.</div>
+    </div>
+    <form class="signup" id="signup" onsubmit="return false">
+      <label for="email">New cities and drops, straight to your inbox</label>
+      <input id="email" type="email" placeholder="you@email.com" required>
+      <button type="submit" class="btn btn-coral">Sign up</button>
+      <p class="fine" id="signup-msg" role="status"></p>
+    </form>
+    <div class="footer-links">
+      <a href="https://www.instagram.com/citycrisp/">Instagram</a>
+      <a href="https://www.tiktok.com/@citycrisp">TikTok</a>
+      <a href="mailto:hello@citycrisp.com">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
