@@ -1,7 +1,14 @@
 // CityCrisp site script: hero video cycle, tee renderer, personalizer.
 
 // Printify product links, filled in once products are live. Keys match CITIES[].id.
-const BUY_LINKS = {};
+const BUY_LINKS = {
+  'chicago': 'https://citycrisp.printify.me/product/35425052',
+  'new-york': 'https://citycrisp.printify.me/product/35428019',
+  'los-angeles': 'https://citycrisp.printify.me/product/35428074',
+  'miami': 'https://citycrisp.printify.me/product/35428129',
+  'detroit': 'https://citycrisp.printify.me/product/35428181',
+  'any-town': 'https://citycrisp.printify.me/product/35428241'
+};
 // Email signup endpoint (e.g. a Kit form action URL), filled in once connected.
 const SIGNUP_ACTION = '';
 
