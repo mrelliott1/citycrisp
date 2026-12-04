@@ -18,20 +18,21 @@ const ART = {
   palms: '<path d="M78 70A22 22 0 0 1 122 70" fill="none"/><path d="M150 70Q145 40 156 14M156 14Q140 6 128 16M156 14Q170 4 184 14M156 14Q148 0 134 2M156 14Q166 -2 178 2M42 70Q38 48 47 30M47 30Q34 24 24 32M47 30Q58 22 68 30M47 30Q40 18 30 18" fill="none" stroke-linecap="round"/><line x1="0" y1="70.5" x2="200" y2="70.5"/>'
 };
 
+// Real Bella+Canvas 3001 product photos (blank) from Printify, one per color we sell.
+const MOCK = 'https://images.printify.com/mockup/6b13401e17cb3c7d6308d933/';
 const SHIRTS = {
-  white: { fill: '#FFFFFF', stroke: '#C9CED6', ink: '#14213D', accent: '#22709F', label: 'White' },
-  sand: { fill: '#E8DFCF', stroke: '#C9C0AE', ink: '#14213D', accent: '#22709F', label: 'Sand' },
-  heather: { fill: '#CDD0D5', stroke: '#B3B7BE', ink: '#14213D', accent: '#1B5E86', label: 'Heather' },
-  black: { fill: '#1E1E20', stroke: '#000000', ink: '#F4F1EA', accent: '#7CC6EE', label: 'Black' }
+  white: { img: MOCK + '18542/102044/buyerMockup.jpg?camera_label=front-2', ink: '#14213D', accent: '#22709F', label: 'White', swatch: '#FFFFFF' },
+  cream: { img: MOCK + '18462/102044/buyerMockup.jpg?camera_label=front-2', ink: '#14213D', accent: '#22709F', label: 'Soft Cream', swatch: '#EFE3CF' },
+  heather: { img: MOCK + '18078/102044/buyerMockup.jpg?camera_label=front-2', ink: '#14213D', accent: '#1B5E86', label: 'Athletic Heather', swatch: '#B9BBBE' }
 };
 
 const CITIES = [
   { id: 'chicago', name: 'Chicago', art: 'chi', style: 'Skyline', nb: 'Wicker Park', l2: 'knows a guy', shirt: 'white', bg: '#DCEEF8' },
   { id: 'new-york', name: 'New York', art: 'nyc', style: 'Skyline', nb: 'Harlem', l2: 'block party commissioner', shirt: 'white', bg: '#FFE3D9' },
-  { id: 'los-angeles', name: 'Los Angeles', art: 'palms', style: 'Palms', nb: 'Silver Lake', l2: 'brunch committee', shirt: 'sand', bg: '#FFF1C9' },
+  { id: 'los-angeles', name: 'Los Angeles', art: 'palms', style: 'Palms', nb: 'Silver Lake', l2: 'brunch committee', shirt: 'cream', bg: '#FFF1C9' },
   { id: 'miami', name: 'Miami', art: 'palms', style: 'Palms', nb: 'Little Havana', l2: 'born & raised', shirt: 'white', bg: '#E3EFE6' },
   { id: 'detroit', name: 'Detroit', art: 'type', style: 'Classic', nb: 'Corktown', l2: 'resident since 2014', shirt: 'heather', bg: '#ECE6F6' },
-  { id: 'any-town', name: 'Your Town', art: 'type', style: 'Classic', nb: 'Main Street', l2: 'local legend', shirt: 'black', bg: '#F2EAD8' }
+  { id: 'any-town', name: 'Your Town', art: 'type', style: 'Classic', nb: 'Main Street', l2: 'local legend', shirt: 'white', bg: '#F2EAD8' }
 ];
 
 const IDEAS = ['resident since 2009', 'street ball legend', 'neighborhood hero', 'back-to-back best looking', 'most eligible bachelor', 'unofficial mayor', 'still looking for parking', 'born & raised', 'block party commissioner', 'knows a guy', 'brunch committee', 'run club captain'];
@@ -40,34 +41,29 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-// Returns an SVG string of the tee with its small chest print.
-function teeSVG({ nb, l2, city, art, shirt }) {
+// The chest print exactly as it's laid out on the Printify product (art box, then the two text lines).
+function printSVG({ nb, l2, city, art, shirt }) {
   const s = SHIRTS[shirt] || SHIRTS.white;
   const name = (nb || '').trim().toLowerCase() || 'your neighborhood';
   const line2 = (l2 || '').trim();
-  const nbSize = Math.max(10, Math.min(15, Math.floor(150 / (name.length * 0.58))));
-  const l2Size = Math.max(10, Math.min(13, Math.floor(150 / (Math.max(line2.length, 1) * 0.42))));
-  let y;
-  let artMarkup = '';
-  if (ART[art]) {
-    artMarkup = `<g transform="translate(150 128) scale(0.6)" stroke="${s.ink}" stroke-width="3.6">${ART[art]}</g>`;
-    y = 128 + 44 + 6;
-  } else {
-    artMarkup = `<g transform="translate(190 150)" fill="${s.ink}" stroke="${s.ink}" stroke-width="1.4"><path d="M0 7H14M26 7H40M20 2L21.5 5.5L25 7L21.5 8.5L20 12L18.5 8.5L15 7L18.5 5.5Z"/></g>`;
-    y = 150 + 14 + 8;
-  }
-  const nbY = y + nbSize;
-  const cityY = nbY + 13;
-  const l2Y = cityY + 6 + l2Size;
-  const cityLabel = (city || '').toUpperCase().split('').join(' ');
-  return `<svg viewBox="0 0 420 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(name)} ${esc(city || '')} tee">
-<path d="M140 20 Q210 58 280 20 L362 52 L412 142 L352 172 L332 148 L332 470 L88 470 L88 148 L68 172 L8 142 L58 52 Z" fill="${s.fill}" stroke="${s.stroke}" stroke-width="2" stroke-linejoin="round"/>
-<path d="M140 20 Q210 70 280 20" fill="none" stroke="${s.stroke}" stroke-width="2"/>
+  const nbSize = Math.min(13, 190 / (Math.max(name.length, 1) * 0.56));
+  const l2Size = Math.min(11, 190 / (Math.max(line2.length, 1) * 0.42));
+  const artMarkup = ART[art]
+    ? `<g stroke="${s.ink}" stroke-width="2.2" fill="none">${ART[art]}</g>`
+    : `<g transform="translate(80 44)" fill="${s.ink}" stroke="${s.ink}" stroke-width="1.4"><path d="M0 7H14M26 7H40M20 2L21.5 5.5L25 7L21.5 8.5L20 12L18.5 8.5L15 7L18.5 5.5Z"/></g>`;
+  return `<svg viewBox="0 0 200 122" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 ${artMarkup}
-<text x="210" y="${nbY}" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="500" font-size="${nbSize}" letter-spacing="0.6" fill="${s.ink}">${esc(name)}</text>
-${city ? `<text x="210" y="${cityY}" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="600" font-size="7" letter-spacing="2.4" fill="${s.accent}">${esc(cityLabel)}</text>` : ''}
-${line2 ? `<text x="210" y="${l2Y}" text-anchor="middle" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="${l2Size}" fill="${s.ink}">${esc(line2)}</text>` : ''}
+${city ? `<text x="100" y="84" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="600" font-size="7.7" letter-spacing="3.5" fill="${s.accent}">${esc(city.toUpperCase())}</text>` : ''}
+<text x="100" y="101" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="500" font-size="${nbSize.toFixed(2)}" letter-spacing="0.4" fill="${s.ink}">${esc(name)}</text>
+${line2 ? `<text x="100" y="114" text-anchor="middle" font-family="'Instrument Serif', Georgia, serif" font-style="italic" font-size="${l2Size.toFixed(2)}" fill="${s.ink}">${esc(line2)}</text>` : ''}
 </svg>`;
+}
+
+// A real shirt photo with the print laid on the chest.
+function teeSVG(opts) {
+  const s = SHIRTS[opts.shirt] || SHIRTS.white;
+  const label = `${(opts.nb || '').trim()} ${opts.city || ''} tee on ${s.label}`;
+  return `<div class="mock" role="img" aria-label="${esc(label)}"><img src="${s.img}" alt="" loading="lazy" decoding="async"><div class="mock-print">${printSVG(opts)}</div></div>`;
 }
 
 // ----- Hero: cycle city videos -----
@@ -76,7 +72,7 @@ ${line2 ? `<text x="210" y="${l2Y}" text-anchor="middle" font-family="'Instrumen
   const scenes = [
     { label: 'CHICAGO', name: 'Chicago', art: 'chi', nb: 'Logan Square', l2: 'street ball legend', shirt: 'white' },
     { label: 'NEW YORK', name: 'New York', art: 'nyc', nb: 'Astoria', l2: 'unofficial mayor', shirt: 'white' },
-    { label: 'LOS ANGELES', name: 'Los Angeles', art: 'palms', nb: 'Echo Park', l2: 'born & raised', shirt: 'sand' },
+    { label: 'LOS ANGELES', name: 'Los Angeles', art: 'palms', nb: 'Echo Park', l2: 'born & raised', shirt: 'cream' },
     { label: 'MIAMI', name: 'Miami', art: 'palms', nb: 'Little Havana', l2: 'resident since 2009', shirt: 'white' }
   ];
   const cityEl = document.getElementById('hero-city');
@@ -120,7 +116,7 @@ const maker = (function () {
 
   $('city-picker').innerHTML = CITIES.map((c, n) => `<button type="button" class="chip city" data-n="${n}">${esc(c.name)}</button>`).join('');
   $('ideas').innerHTML = IDEAS.slice(0, 6).map((t) => `<button type="button" class="chip" data-idea="${esc(t)}">${esc(t)}</button>`).join('');
-  $('swatches').innerHTML = Object.entries(SHIRTS).map(([k, s]) => `<button type="button" class="swatch" data-shirt="${k}" aria-label="${s.label}" style="background:${s.fill}"></button>`).join('');
+  $('swatches').innerHTML = Object.entries(SHIRTS).map(([k, s]) => `<button type="button" class="swatch" data-shirt="${k}" aria-label="${s.label}" style="background:${s.swatch}"></button>`).join('');
 
   function render() {
     const c = CITIES[state.city];
