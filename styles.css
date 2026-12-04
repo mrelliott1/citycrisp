@@ -155,7 +155,7 @@ input:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--coral);
 
 /* Instagram-story style cards */
 .stories{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
-.story{position:relative;margin:0;aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#eee center 30%/cover no-repeat;box-shadow:0 18px 40px rgba(15,26,48,.14)}
+.story{position:relative;margin:0;aspect-ratio:3/4;border-radius:22px;overflow:hidden;background:#eee center 30%/cover no-repeat;box-shadow:0 18px 40px rgba(15,26,48,.14)}
 .story::before{content:"";position:absolute;inset:0 0 auto;height:90px;background:linear-gradient(rgba(0,0,0,.35),transparent)}
 .story-top{position:absolute;left:12px;right:12px;top:10px;display:flex;flex-direction:column;gap:8px;color:#fff;font-size:13px;font-weight:700}
 .bars{display:flex;gap:4px}
@@ -183,3 +183,6 @@ input:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--coral);
 .stk-link{left:50%;bottom:12%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:12px;background:#fff;color:#1B5E86;font-size:15px;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .stk-link:hover{color:#FF5A3C}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.story .stk.pos-corktown{left:12px;right:auto;top:46%;bottom:auto;transform:rotate(-4deg)}
+.story .stk.pos-brooklyn{left:12px;right:auto;top:52%;bottom:auto;transform:rotate(-3deg)}
