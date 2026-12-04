@@ -7,7 +7,8 @@ const BUY_LINKS = {
   'los-angeles': 'https://citycrisp.printify.me/product/35428074',
   'miami': 'https://citycrisp.printify.me/product/35428129',
   'detroit': 'https://citycrisp.printify.me/product/35428181',
-  'any-town': 'https://citycrisp.printify.me/product/35428241'
+  'any-town': 'https://citycrisp.printify.me/product/35428241',
+  'original': 'https://citycrisp.printify.me/product/35538871'
 };
 // Email signup endpoint (e.g. a Kit form action URL), filled in once connected.
 const SIGNUP_ACTION = '';
@@ -32,7 +33,8 @@ const CITIES = [
   { id: 'los-angeles', name: 'Los Angeles', art: 'palms', style: 'Palms', nb: 'Silver Lake', l2: 'brunch committee', shirt: 'cream', bg: '#FFF1C9' },
   { id: 'miami', name: 'Miami', art: 'palms', style: 'Palms', nb: 'Little Havana', l2: 'born & raised', shirt: 'white', bg: '#E3EFE6' },
   { id: 'detroit', name: 'Detroit', art: 'type', style: 'Classic', nb: 'Corktown', l2: 'resident since 2014', shirt: 'heather', bg: '#ECE6F6' },
-  { id: 'any-town', name: 'Your Town', art: 'type', style: 'Classic', nb: 'Main Street', l2: 'local legend', shirt: 'white', bg: '#F2EAD8' }
+  { id: 'any-town', name: 'Your Town', art: 'type', style: 'Classic', nb: 'Main Street', l2: 'local legend', shirt: 'white', bg: '#F2EAD8' },
+  { id: 'original', name: 'CityCrisp Original', art: 'brand', style: 'Any city', nb: 'Chicago', l2: 'logan square', shirt: 'white', bg: '#FBE4DF' }
 ];
 
 const IDEAS = ['resident since 2009', 'street ball legend', 'neighborhood hero', 'back-to-back best looking', 'most eligible bachelor', 'unofficial mayor', 'still looking for parking', 'born & raised', 'block party commissioner', 'knows a guy', 'brunch committee', 'run club captain'];
@@ -44,11 +46,13 @@ function esc(s) {
 // The chest print exactly as it's laid out on the Printify product (art box, then the two text lines).
 function printSVG({ nb, l2, city, art, shirt }) {
   const s = SHIRTS[shirt] || SHIRTS.white;
-  const name = (nb || '').trim().toLowerCase() || 'your neighborhood';
+  const name = (nb || '').trim().toLowerCase() || (art === 'brand' ? 'your city' : 'your neighborhood');
   const line2 = (l2 || '').trim();
   const nbSize = Math.min(13, 190 / (Math.max(name.length, 1) * 0.56));
   const l2Size = Math.min(11, 190 / (Math.max(line2.length, 1) * 0.42));
-  const artMarkup = ART[art]
+  const artMarkup = art === 'brand'
+    ? `<text x="100" y="76" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="800" font-size="22" letter-spacing="2" fill="${s.ink}">CITYCRISP</text><rect x="62" y="80.5" width="76" height="1.6" fill="#E8604C"/>`
+    : ART[art]
     ? `<g stroke="${s.ink}" stroke-width="2.2" fill="none">${ART[art]}</g>`
     : `<g transform="translate(80 44)" fill="${s.ink}" stroke="${s.ink}" stroke-width="1.4"><path d="M0 7H14M26 7H40M20 2L21.5 5.5L25 7L21.5 8.5L20 12L18.5 8.5L15 7L18.5 5.5Z"/></g>`;
   return `<svg viewBox="0 0 200 122" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -99,7 +103,7 @@ function teeSVG(opts) {
   const el = document.getElementById('city-grid');
   el.innerHTML = CITIES.map((c, n) => `
     <a class="city-card" href="#try" data-city="${n}" style="background:${c.bg}">
-      ${teeSVG({ nb: c.nb, l2: c.l2, city: c.id === 'any-town' ? '' : c.name, art: c.art, shirt: c.shirt })}
+      ${teeSVG({ nb: c.nb, l2: c.l2, city: (c.id === 'any-town' || c.id === 'original') ? '' : c.name, art: c.art, shirt: c.shirt })}
       <div class="city-card-row"><strong>${esc(c.name)}</strong><span>${c.style} · $32</span></div>
     </a>`).join('');
   el.addEventListener('click', (e) => {
@@ -120,17 +124,31 @@ const maker = (function () {
 
   function render() {
     const c = CITIES[state.city];
-    $('maker-tee').innerHTML = teeSVG({ nb: state.nb, l2: state.l2, city: c.id === 'any-town' ? '' : c.name, art: c.art, shirt: state.shirt });
-    $('maker-title').textContent = `${c.name} · ${c.style} Tee`;
+    $('maker-tee').innerHTML = teeSVG({ nb: state.nb, l2: state.l2, city: (c.id === 'any-town' || c.id === 'original') ? '' : c.name, art: c.art, shirt: state.shirt });
+    const brand = c.id === 'original';
+    $('maker-title').textContent = brand ? 'CityCrisp Original Tee' : `${c.name} · ${c.style} Tee`;
+    document.querySelector('label[for="nb"]').textContent = brand ? 'Your city' : 'Your neighborhood';
+    document.querySelector('label[for="l2"]').textContent = brand ? 'Your neighborhood (optional)' : 'Second line (optional)';
+    $('ideas-wrap').style.display = brand ? 'none' : '';
+    l2.maxLength = brand ? 24 : 28;
     $('nb-count').textContent = `${state.nb.length}/18`;
-    $('l2-count').textContent = `${state.l2.length}/28`;
+    $('l2-count').textContent = `${state.l2.length}/${brand ? 24 : 28}`;
     document.querySelectorAll('#city-picker .chip').forEach((b) => b.classList.toggle('is-on', Number(b.dataset.n) === state.city));
     document.querySelectorAll('.swatch').forEach((b) => b.classList.toggle('is-on', b.dataset.shirt === state.shirt));
   }
 
   nb.addEventListener('input', () => { state.nb = nb.value.slice(0, 18); render(); });
-  l2.addEventListener('input', () => { state.l2 = l2.value.slice(0, 28); render(); });
-  $('city-picker').addEventListener('click', (e) => { const b = e.target.closest('[data-n]'); if (b) { state.city = Number(b.dataset.n); render(); } });
+  l2.addEventListener('input', () => { state.l2 = l2.value.slice(0, l2.maxLength); render(); });
+  function pickCity(n) {
+    const wasBrand = CITIES[state.city].id === 'original', isBrand = CITIES[n].id === 'original';
+    state.city = n;
+    if (wasBrand !== isBrand) {
+      const d = isBrand ? { nb: 'Chicago', l2: 'logan square' } : { nb: 'Logan Square', l2: 'street ball legend' };
+      state.nb = d.nb; state.l2 = d.l2; nb.value = d.nb; l2.value = d.l2;
+    }
+    render();
+  }
+  $('city-picker').addEventListener('click', (e) => { const b = e.target.closest('[data-n]'); if (b) pickCity(Number(b.dataset.n)); });
   $('ideas').addEventListener('click', (e) => { const b = e.target.closest('[data-idea]'); if (b) { state.l2 = b.dataset.idea; l2.value = state.l2; render(); } });
   $('swatches').addEventListener('click', (e) => { const b = e.target.closest('[data-shirt]'); if (b) { state.shirt = b.dataset.shirt; render(); } });
   $('surprise').addEventListener('click', () => {
@@ -144,7 +162,7 @@ const maker = (function () {
   });
 
   render();
-  return { setCity(n) { state.city = n; render(); } };
+  return { setCity: pickCity };
 })();
 
 // ----- Email signup -----
