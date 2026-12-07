@@ -2,13 +2,39 @@
 
 // Printify product links, filled in once products are live. Keys match CITIES[].id.
 const BUY_LINKS = {
-  'chicago': 'https://citycrisp.printify.me/product/35425052',
-  'new-york': 'https://citycrisp.printify.me/product/35428019',
-  'los-angeles': 'https://citycrisp.printify.me/product/35428074',
-  'miami': 'https://citycrisp.printify.me/product/35428129',
-  'detroit': 'https://citycrisp.printify.me/product/35428181',
-  'any-town': 'https://citycrisp.printify.me/product/35428241',
-  'original': 'https://citycrisp.printify.me/product/35538871'
+  tee: {
+    'chicago': 'https://citycrisp.printify.me/product/35425052',
+    'new-york': 'https://citycrisp.printify.me/product/35428019',
+    'los-angeles': 'https://citycrisp.printify.me/product/35428074',
+    'miami': 'https://citycrisp.printify.me/product/35428129',
+    'detroit': 'https://citycrisp.printify.me/product/35428181',
+    'any-town': 'https://citycrisp.printify.me/product/35428241',
+    'original': 'https://citycrisp.printify.me/product/35538871'
+  },
+  crew: {
+    'chicago': 'https://citycrisp.printify.me/product/35539314',
+    'new-york': 'https://citycrisp.printify.me/product/35539422',
+    'los-angeles': 'https://citycrisp.printify.me/product/35539638',
+    'miami': 'https://citycrisp.printify.me/product/35539712',
+    'detroit': 'https://citycrisp.printify.me/product/35554054',
+    'any-town': 'https://citycrisp.printify.me/product/35554093',
+    'original': 'https://citycrisp.printify.me/product/35554203'
+  },
+  hoodie: {
+    'chicago': 'https://citycrisp.printify.me/product/35712624',
+    'new-york': 'https://citycrisp.printify.me/product/35712742',
+    'los-angeles': 'https://citycrisp.printify.me/product/35712750',
+    'miami': 'https://citycrisp.printify.me/product/35712757',
+    'detroit': 'https://citycrisp.printify.me/product/35712765',
+    'any-town': 'https://citycrisp.printify.me/product/35712769',
+    'original': 'https://citycrisp.printify.me/product/35712772'
+  }
+};
+// Product types offered in the personalizer. Color keys map to SHIRTS previews.
+const PRODUCTS = {
+  tee: { label: 'Tee', price: 32, colors: { white: 'White', cream: 'Soft Cream', heather: 'Athletic Heather' } },
+  crew: { label: 'Crewneck', price: 54, colors: { white: 'White', cream: 'Sand', heather: 'Sport Grey' } },
+  hoodie: { label: 'Hoodie', price: 59, colors: { white: 'White', cream: 'Sand', heather: 'Sport Grey' } }
 };
 // Email signup endpoint (e.g. a Kit form action URL), filled in once connected.
 const SIGNUP_ACTION = '';
@@ -114,19 +140,26 @@ function teeSVG(opts) {
 
 // ----- Personalizer -----
 const maker = (function () {
-  const state = { city: 0, nb: 'Logan Square', l2: 'street ball legend', shirt: 'white' };
+  const state = { city: 0, nb: 'Logan Square', l2: 'street ball legend', shirt: 'white', product: 'tee' };
   const $ = (id) => document.getElementById(id);
   const nb = $('nb'), l2 = $('l2');
 
   $('city-picker').innerHTML = CITIES.map((c, n) => `<button type="button" class="chip city" data-n="${n}">${esc(c.name)}</button>`).join('');
   $('ideas').innerHTML = IDEAS.slice(0, 6).map((t) => `<button type="button" class="chip" data-idea="${esc(t)}">${esc(t)}</button>`).join('');
+  $('product-picker').innerHTML = Object.entries(PRODUCTS).map(([k, p]) => `<button type="button" class="chip city" data-product="${k}">${p.label} · $${p.price}</button>`).join('');
   $('swatches').innerHTML = Object.entries(SHIRTS).map(([k, s]) => `<button type="button" class="swatch" data-shirt="${k}" aria-label="${s.label}" style="background:${s.swatch}"></button>`).join('');
 
   function render() {
     const c = CITIES[state.city];
     $('maker-tee').innerHTML = teeSVG({ nb: state.nb, l2: state.l2, city: (c.id === 'any-town' || c.id === 'original') ? '' : c.name, art: c.art, shirt: state.shirt });
     const brand = c.id === 'original';
-    $('maker-title').textContent = brand ? 'CityCrisp Original Tee' : `${c.name} · ${c.style} Tee`;
+    const p = PRODUCTS[state.product];
+    $('maker-title').textContent = brand ? `CityCrisp Original ${p.label}` : `${c.name} · ${c.style} ${p.label}`;
+    $('maker-price').textContent = `$${p.price}`;
+    $('buy').textContent = `Continue to personalize & checkout · $${p.price}`;
+    $('color-label').textContent = `${state.product === 'tee' ? 'Shirt' : 'Sweatshirt'} color · ${p.colors[state.shirt]}`;
+    document.querySelectorAll('#product-picker .chip').forEach((b) => b.classList.toggle('is-on', b.dataset.product === state.product));
+    document.querySelectorAll('.swatch').forEach((b) => b.setAttribute('aria-label', p.colors[b.dataset.shirt]));
     document.querySelector('label[for="nb"]').textContent = brand ? 'Your city' : 'Your neighborhood';
     document.querySelector('label[for="l2"]').textContent = brand ? 'Your neighborhood (optional)' : 'Second line (optional)';
     $('ideas-wrap').style.display = brand ? 'none' : '';
@@ -150,6 +183,7 @@ const maker = (function () {
   }
   $('city-picker').addEventListener('click', (e) => { const b = e.target.closest('[data-n]'); if (b) pickCity(Number(b.dataset.n)); });
   $('ideas').addEventListener('click', (e) => { const b = e.target.closest('[data-idea]'); if (b) { state.l2 = b.dataset.idea; l2.value = state.l2; render(); } });
+  $('product-picker').addEventListener('click', (e) => { const b = e.target.closest('[data-product]'); if (b) { state.product = b.dataset.product; render(); } });
   $('swatches').addEventListener('click', (e) => { const b = e.target.closest('[data-shirt]'); if (b) { state.shirt = b.dataset.shirt; render(); } });
   $('surprise').addEventListener('click', () => {
     const pool = IDEAS.filter((t) => t !== state.l2);
@@ -157,7 +191,7 @@ const maker = (function () {
     l2.value = state.l2; render();
   });
   $('buy').addEventListener('click', (e) => {
-    const link = BUY_LINKS[CITIES[state.city].id];
+    const link = BUY_LINKS[state.product][CITIES[state.city].id];
     if (link) { e.preventDefault(); window.location.href = link; }
   });
 
