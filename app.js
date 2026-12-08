@@ -62,6 +62,7 @@ const SIGNUP_ACTION = '';
 const ART = {
   chi: '<polyline points="0,70 0,55 8,55 8,44 16,44 16,55 22,55 22,36 30,36 30,28 34,28 34,36 40,36 40,58 46,58 50,22 62,22 66,58 72,58 72,46 80,46 80,58 86,58 86,40 92,40 92,58 98,58 98,30 104,30 104,18 110,18 110,12 116,12 116,22 122,22 122,34 126,34 126,58 132,58 132,32 136,32 136,22 139,22 139,14 141,14 141,22 144,22 144,32 148,32 148,58 152,58 152,44 162,44 162,50 170,50 170,40 178,40 178,56 186,56 186,48 194,48 194,58 200,58 200,70" fill="none" stroke-linejoin="round"/><path d="M53 22V8M59 22V11M111 12V1M115 12V3"/><line x1="0" y1="70.5" x2="200" y2="70.5"/>',
   nyc: '<polyline points="0,70 0,50 10,50 10,40 18,40 18,52 26,52 26,34 34,34 34,56 42,56 42,30 46,30 46,24 50,24 50,30 54,30 54,58 62,58 62,26 66,26 66,20 69,20 69,14 71,14 71,6 72,0 73,6 73,14 75,14 75,20 78,20 78,26 82,26 82,58 90,58 90,38 98,38 98,52 104,52 104,30 108,24 110,16 111,8 112,16 114,24 118,30 118,56 126,56 126,42 136,42 136,58 144,58 144,32 152,32 152,48 160,48 160,36 168,36 168,56 176,56 176,44 186,44 186,54 200,54 200,70" fill="none" stroke-linejoin="round"/><line x1="0" y1="70.5" x2="200" y2="70.5"/>',
+  det: '<polyline points="0,70 0,60 8,60 8,54 14,54 14,60 18,60 18,36 20,36 20,30 22,30 22,26 26,26 26,30 28,30 28,36 30,36 30,58 34,58 34,30 36,30 36,22 38,22 38,16 42,16 42,22 44,22 44,30 46,30 46,58 52,58 52,28 55,20 58,28 61,20 64,28 64,58 70,58 70,46 78,46 78,52 84,52 84,58 94,58 94,36 102,36 102,30 108,30 108,13 111,10 119,10 122,13 122,30 128,30 128,36 136,36 136,58 142,58 142,44 150,44 150,50 156,50 156,40 162,40 162,58 168,58 168,48 176,48 176,58 184,58 184,52 192,52 192,58 200,58 200,70" fill="none" stroke-linejoin="round"/><path d="M40 16V6M108 17H122M102 36V58M128 36V58M24 26V22"/><line x1="0" y1="70.5" x2="200" y2="70.5"/>',
   palms: '<path d="M78 70A22 22 0 0 1 122 70" fill="none"/><path d="M150 70Q145 40 156 14M156 14Q140 6 128 16M156 14Q170 4 184 14M156 14Q148 0 134 2M156 14Q166 -2 178 2M42 70Q38 48 47 30M47 30Q34 24 24 32M47 30Q58 22 68 30M47 30Q40 18 30 18" fill="none" stroke-linecap="round"/><line x1="0" y1="70.5" x2="200" y2="70.5"/>'
 };
 
@@ -90,7 +91,7 @@ const CITIES = [
   { id: 'new-york', name: 'New York', art: 'nyc', style: 'Skyline', nb: 'Harlem', l2: 'block party commissioner', shirt: 'white', bg: '#FFE3D9' },
   { id: 'los-angeles', name: 'Los Angeles', art: 'palms', style: 'Palms', nb: 'Silver Lake', l2: 'brunch committee', shirt: 'cream', bg: '#FFF1C9' },
   { id: 'miami', name: 'Miami', art: 'palms', style: 'Palms', nb: 'Little Havana', l2: 'born & raised', shirt: 'white', bg: '#E3EFE6' },
-  { id: 'detroit', name: 'Detroit', art: 'type', style: 'Classic', nb: 'Corktown', l2: 'resident since 2014', shirt: 'heather', bg: '#ECE6F6' },
+  { id: 'detroit', name: 'Detroit', art: 'det', style: 'Skyline', nb: 'Corktown', l2: 'resident since 2014', shirt: 'heather', bg: '#ECE6F6' },
   { id: 'any-town', name: 'Any Town', art: 'type', style: 'Classic', nb: 'Naperville', l2: 'local legend', shirt: 'white', bg: '#F2EAD8' },
   { id: 'original', name: 'CityCrisp Original', art: 'brand', style: 'Any city', nb: 'Chicago', l2: 'logan square', shirt: 'white', bg: '#FBE4DF' }
 ];
