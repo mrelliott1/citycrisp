@@ -57,7 +57,7 @@ const PRODUCTS = {
   onesie: { label: 'Onesie', price: 24, colors: { white: 'White', cream: 'Butter', heather: 'Heather' } }
 };
 // Email signup endpoint (e.g. a Kit form action URL), filled in once connected.
-const SIGNUP_ACTION = '';
+const SIGNUP_ACTION = 'https://app.kit.com/forms/10302620/subscriptions';
 
 const ART = {
   chi: '<polyline points="0,70 0,55 8,55 8,44 16,44 16,55 22,55 22,36 30,36 30,28 34,28 34,36 40,36 40,58 46,58 50,22 62,22 66,58 72,58 72,46 80,46 80,58 86,58 86,40 92,40 92,58 98,58 98,30 104,30 104,18 110,18 110,12 116,12 116,22 122,22 122,34 126,34 126,58 132,58 132,32 136,32 136,22 139,22 139,14 141,14 141,22 144,22 144,32 148,32 148,58 152,58 152,44 162,44 162,50 170,50 170,40 178,40 178,56 186,56 186,48 194,48 194,58 200,58 200,70" fill="none" stroke-linejoin="round"/><path d="M53 22V8M59 22V11M111 12V1M115 12V3"/><line x1="0" y1="70.5" x2="200" y2="70.5"/>',
@@ -250,7 +250,7 @@ document.getElementById('signup').addEventListener('submit', async (e) => {
   try {
     const body = new FormData(); body.append('email_address', email);
     await fetch(SIGNUP_ACTION, { method: 'POST', body, mode: 'no-cors' });
-    msg.textContent = "You're on the list. Check your inbox to confirm.";
+    msg.textContent = "You're on the list. Thanks!";
     e.target.reset();
   } catch (err) {
     msg.textContent = 'Something went wrong. Please try again.';
