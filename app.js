@@ -91,7 +91,7 @@ const CITIES = [
   { id: 'los-angeles', name: 'Los Angeles', art: 'palms', style: 'Palms', nb: 'Silver Lake', l2: 'brunch committee', shirt: 'cream', bg: '#FFF1C9' },
   { id: 'miami', name: 'Miami', art: 'palms', style: 'Palms', nb: 'Little Havana', l2: 'born & raised', shirt: 'white', bg: '#E3EFE6' },
   { id: 'detroit', name: 'Detroit', art: 'type', style: 'Classic', nb: 'Corktown', l2: 'resident since 2014', shirt: 'heather', bg: '#ECE6F6' },
-  { id: 'any-town', name: 'Your Town', art: 'type', style: 'Classic', nb: 'Main Street', l2: 'local legend', shirt: 'white', bg: '#F2EAD8' },
+  { id: 'any-town', name: 'Any Town', art: 'type', style: 'Classic', nb: 'Naperville', l2: 'local legend', shirt: 'white', bg: '#F2EAD8' },
   { id: 'original', name: 'CityCrisp Original', art: 'brand', style: 'Any city', nb: 'Chicago', l2: 'logan square', shirt: 'white', bg: '#FBE4DF' }
 ];
 
@@ -167,7 +167,7 @@ function teeSVG(opts) {
   el.innerHTML = CITIES.map((c, n) => `
     <a class="city-card" href="#try" data-city="${n}" style="background:${c.bg}">
       ${teeSVG({ nb: c.nb, l2: c.l2, city: (c.id === 'any-town' || c.id === 'original') ? '' : c.name, art: c.art, shirt: c.shirt })}
-      <div class="city-card-row"><strong>${esc(c.name)}</strong><span>${c.style} · $32</span></div>
+      <div class="city-card-row"><strong>${esc(c.name)}</strong><span>${c.id === 'any-town' ? 'Any town on the map' : c.style} · $32</span></div>
     </a>`).join('');
   el.addEventListener('click', (e) => {
     const card = e.target.closest('[data-city]');
@@ -197,7 +197,10 @@ const maker = (function () {
     $('color-label').textContent = `${{ crew: 'Sweatshirt', hoodie: 'Sweatshirt', onesie: 'Onesie' }[state.product] || 'Shirt'} color · ${p.colors[state.shirt]}`;
     document.querySelectorAll('#product-picker .chip').forEach((b) => b.classList.toggle('is-on', b.dataset.product === state.product));
     document.querySelectorAll('.swatch').forEach((b) => b.setAttribute('aria-label', p.colors[b.dataset.shirt]));
-    document.querySelector('label[for="nb"]').textContent = brand ? 'Your city' : 'Your neighborhood';
+    const town = c.id === 'any-town';
+    document.querySelector('label[for="nb"]').textContent = brand ? 'Your city' : town ? 'Your town or neighborhood' : 'Your neighborhood';
+    $('city-hint').textContent = town ? "Not one of our cities? Any Town puts your town or neighborhood front and center. No skyline needed." : brand ? 'Our CITYCRISP wordmark with your city under it, plus an optional neighborhood line.' : '';
+    $('city-hint').style.display = (town || brand) ? '' : 'none';
     document.querySelector('label[for="l2"]').textContent = brand ? 'Your neighborhood (optional)' : 'Second line (optional)';
     $('ideas-wrap').style.display = brand ? 'none' : '';
     l2.maxLength = brand ? 24 : 28;
@@ -210,10 +213,11 @@ const maker = (function () {
   nb.addEventListener('input', () => { state.nb = nb.value.slice(0, 18); render(); });
   l2.addEventListener('input', () => { state.l2 = l2.value.slice(0, l2.maxLength); render(); });
   function pickCity(n) {
-    const wasBrand = CITIES[state.city].id === 'original', isBrand = CITIES[n].id === 'original';
+    const mode = (i) => ({ original: 'brand', 'any-town': 'town' })[CITIES[i].id] || 'city';
+    const was = mode(state.city), now = mode(n);
     state.city = n;
-    if (wasBrand !== isBrand) {
-      const d = isBrand ? { nb: 'Chicago', l2: 'logan square' } : { nb: 'Logan Square', l2: 'street ball legend' };
+    if (was !== now) {
+      const d = { brand: { nb: 'Chicago', l2: 'logan square' }, town: { nb: 'Naperville', l2: 'local legend' }, city: { nb: 'Logan Square', l2: 'street ball legend' } }[now];
       state.nb = d.nb; state.l2 = d.l2; nb.value = d.nb; l2.value = d.l2;
     }
     render();

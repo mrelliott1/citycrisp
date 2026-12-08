@@ -186,3 +186,5 @@ input:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--coral);
 
 .story .stk.pos-corktown{left:12px;right:auto;top:46%;bottom:auto;transform:rotate(-4deg)}
 .story .stk.pos-brooklyn{left:12px;right:auto;top:52%;bottom:auto;transform:rotate(-3deg)}
+
+.city-hint{margin:10px 0 0;font-size:14px;line-height:1.45;color:#5B6472}
