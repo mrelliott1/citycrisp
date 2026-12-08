@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 
@@ -205,6 +205,22 @@
   </div>
 </footer>
 
-<script src="app.js?v=15"></script>
+<dialog class="handoff" id="handoff" aria-labelledby="handoff-title">
+  <p class="eyebrow">One last step</p>
+  <h3 id="handoff-title">Type it in on the next page</h3>
+  <p class="muted">Checkout runs through our print partner, and it doesn't carry over what you typed here. On the next page:</p>
+  <ol class="ho-steps">
+    <li>Choose <strong id="handoff-color"></strong> and your size.</li>
+    <li>Tap <strong>Personalize &amp; Order</strong> and enter exactly:</li>
+  </ol>
+  <div id="handoff-rows"></div>
+  <p class="fine">Check the preview there before you pay. That's what we print.</p>
+  <div class="ho-actions">
+    <a class="btn btn-navy" id="handoff-go" href="#">Got it, take me there</a>
+    <button type="button" class="ho-back" id="handoff-back">Edit my text</button>
+  </div>
+</dialog>
+
+<script src="app.js?v=16"></script>
 </body>
 </html>

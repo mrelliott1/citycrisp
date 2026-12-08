@@ -232,10 +232,27 @@ const maker = (function () {
     state.l2 = pool[Math.floor(Math.random() * pool.length)];
     l2.value = state.l2; render();
   });
+  // Printify's checkout can't be pre-filled, so show exactly what to pick and type before sending people there.
+  const dlg = $('handoff');
   $('buy').addEventListener('click', (e) => {
     const link = BUY_LINKS[state.product][CITIES[state.city].id];
-    if (link) { e.preventDefault(); window.location.href = link; }
+    if (!link) return;
+    e.preventDefault();
+    const p = PRODUCTS[state.product];
+    const nbLabel = document.querySelector('label[for="nb"]').textContent;
+    const l2Label = document.querySelector('label[for="l2"]').textContent.replace(/\s*\(optional\)/i, '').replace('Second line', 'Your line');
+    const rows = [[nbLabel, state.nb.trim()]];
+    if (state.l2.trim()) rows.push([l2Label, state.l2.trim()]);
+    $('handoff-color').textContent = p.colors[state.shirt];
+    $('handoff-rows').innerHTML = rows.map(([k, v], i) => `<div class="ho-row"><div><span class="ho-k">${esc(k)}</span><span class="ho-v">${esc(v)}</span></div><button type="button" class="ho-copy" data-i="${i}">Copy</button></div>`).join('');
+    $('handoff-rows').querySelectorAll('.ho-copy').forEach((b) => b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(rows[b.dataset.i][1]); b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); } catch (err) { /* clipboard blocked; text is visible to retype */ }
+    }));
+    $('handoff-go').href = link;
+    if (dlg.showModal) dlg.showModal(); else window.location.href = link;
   });
+  $('handoff-back').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 
   render();
   return { setCity: pickCity };
