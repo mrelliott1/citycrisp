@@ -89,7 +89,7 @@ input:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--coral);
 /* maker */
 #try h2{margin-bottom:32px}
 .maker{display:flex;flex-wrap:wrap;border-radius:24px;overflow:hidden;box-shadow:0 24px 60px rgba(15,26,48,.12)}
-.maker-stage{flex:1 1 460px;min-width:0;background:#FAFAFA;display:flex;align-items:center;justify-content:center;padding:32px}
+.maker-stage{flex:1 1 460px;min-width:0;background:#FFFFFF;display:flex;align-items:center;justify-content:center;padding:32px}
 .maker-stage{position:relative;overflow:hidden;min-height:560px}
 .maker-stage .mock{position:absolute;width:min(1300px,240vw);left:50%;top:50%;transform:translate(-50%,-41%)}
 .maker-panel{flex:1 1 400px;min-width:0;background:#fff;padding:40px;display:flex;flex-direction:column;gap:20px}
