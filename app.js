@@ -249,9 +249,17 @@ document.getElementById('signup').addEventListener('submit', async (e) => {
   if (!SIGNUP_ACTION) { msg.textContent = 'Signups open very soon. Thanks for your patience!'; return; }
   try {
     const body = new FormData(); body.append('email_address', email);
-    await fetch(SIGNUP_ACTION, { method: 'POST', body, mode: 'no-cors' });
-    msg.textContent = "You're on the list. Thanks!";
-    e.target.reset();
+    const res = await fetch(SIGNUP_ACTION, { method: 'POST', body, headers: { Accept: 'application/json' } });
+    const data = await res.json().catch(() => ({}));
+    if (data.status === 'quarantined' && data.url) {
+      // Kit sometimes asks for a quick "I'm not a robot" check before adding the address.
+      msg.innerHTML = `One more step: <a href="${data.url}" target="_blank" rel="noopener">confirm you're human</a> to finish signing up.`;
+    } else if (res.ok) {
+      msg.textContent = "You're on the list. Thanks!";
+      e.target.reset();
+    } else {
+      msg.textContent = 'Something went wrong. Please try again.';
+    }
   } catch (err) {
     msg.textContent = 'Something went wrong. Please try again.';
   }
