@@ -28,13 +28,33 @@ const BUY_LINKS = {
     'detroit': 'https://citycrisp.printify.me/product/35712765',
     'any-town': 'https://citycrisp.printify.me/product/35712769',
     'original': 'https://citycrisp.printify.me/product/35712772'
+  },
+  kids: {
+    'chicago': 'https://citycrisp.printify.me/product/35739944',
+    'new-york': 'https://citycrisp.printify.me/product/35740033',
+    'los-angeles': 'https://citycrisp.printify.me/product/35740053',
+    'miami': 'https://citycrisp.printify.me/product/35740068',
+    'detroit': 'https://citycrisp.printify.me/product/35740085',
+    'any-town': 'https://citycrisp.printify.me/product/35740471',
+    'original': 'https://citycrisp.printify.me/product/35740575'
+  },
+  onesie: {
+    'chicago': 'https://citycrisp.printify.me/product/35740653',
+    'new-york': 'https://citycrisp.printify.me/product/35740897',
+    'los-angeles': 'https://citycrisp.printify.me/product/35740907',
+    'miami': 'https://citycrisp.printify.me/product/35740919',
+    'detroit': 'https://citycrisp.printify.me/product/35740939',
+    'any-town': 'https://citycrisp.printify.me/product/35740948',
+    'original': 'https://citycrisp.printify.me/product/35741500'
   }
 };
 // Product types offered in the personalizer. Color keys map to SHIRTS previews.
 const PRODUCTS = {
   tee: { label: 'Tee', price: 32, colors: { white: 'White', cream: 'Soft Cream', heather: 'Athletic Heather' } },
   crew: { label: 'Crewneck', price: 54, colors: { white: 'White', cream: 'Sand', heather: 'Sport Grey' } },
-  hoodie: { label: 'Hoodie', price: 59, colors: { white: 'White', cream: 'Sand', heather: 'Sport Grey' } }
+  hoodie: { label: 'Hoodie', price: 59, colors: { white: 'White', cream: 'Sand', heather: 'Sport Grey' } },
+  kids: { label: 'Kids Tee', price: 26, colors: { white: 'White', cream: 'Natural', heather: 'Athletic Heather' } },
+  onesie: { label: 'Onesie', price: 24, colors: { white: 'White', cream: 'Butter', heather: 'Heather' } }
 };
 // Email signup endpoint (e.g. a Kit form action URL), filled in once connected.
 const SIGNUP_ACTION = '';
@@ -157,7 +177,7 @@ const maker = (function () {
     $('maker-title').textContent = brand ? `CityCrisp Original ${p.label}` : `${c.name} · ${c.style} ${p.label}`;
     $('maker-price').textContent = `$${p.price}`;
     $('buy').textContent = `Continue to personalize & checkout · $${p.price}`;
-    $('color-label').textContent = `${state.product === 'tee' ? 'Shirt' : 'Sweatshirt'} color · ${p.colors[state.shirt]}`;
+    $('color-label').textContent = `${{ crew: 'Sweatshirt', hoodie: 'Sweatshirt', onesie: 'Onesie' }[state.product] || 'Shirt'} color · ${p.colors[state.shirt]}`;
     document.querySelectorAll('#product-picker .chip').forEach((b) => b.classList.toggle('is-on', b.dataset.product === state.product));
     document.querySelectorAll('.swatch').forEach((b) => b.setAttribute('aria-label', p.colors[b.dataset.shirt]));
     document.querySelector('label[for="nb"]').textContent = brand ? 'Your city' : 'Your neighborhood';
