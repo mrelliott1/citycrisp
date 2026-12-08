@@ -73,6 +73,18 @@ const SHIRTS = {
   heather: { img: MOCK + '18078/102044/buyerMockup.jpg?camera_label=front-2', ink: '#14213D', accent: '#1B5E86', label: 'Athletic Heather', swatch: '#B9BBBE' }
 };
 
+// Blank Printify product photos for each product type (draft products named "BLANK ... mockup source").
+// Keys of img match SHIRTS (white / cream / heather). print = where the design sits on the photo, in % of
+// the photo; measured against the live Chicago product photos. stage = zoom in the Try it on preview.
+const PIMG = 'https://images.printify.com/mockup/';
+const MOCKUPS = {
+  tee: { img: { white: MOCK + '18542/102044/buyerMockup.jpg?camera_label=front-2', cream: MOCK + '18462/102044/buyerMockup.jpg?camera_label=front-2', heather: MOCK + '18078/102044/buyerMockup.jpg?camera_label=front-2' }, print: [42.9, 34.6, 14.2], stage: [1300, 41] },
+  crew: { img: { white: PIMG + '6b1779992ce6d3354b04f840/25458/98502/buyerMockup.jpg?camera_label=front', cream: PIMG + '6b1779992ce6d3354b04f840/25456/98502/buyerMockup.jpg?camera_label=front', heather: PIMG + '6b1779992ce6d3354b04f840/25457/98502/buyerMockup.jpg?camera_label=front' }, print: [40.52, 33.16, 19.54], stage: [1000, 41] },
+  hoodie: { img: { white: PIMG + '6b177a1ebf0682d7a00a7122/32912/98424/buyerMockup.jpg?camera_label=front', cream: PIMG + '6b177a1ebf0682d7a00a7122/42166/98424/buyerMockup.jpg?camera_label=front', heather: PIMG + '6b177a1ebf0682d7a00a7122/32904/98424/buyerMockup.jpg?camera_label=front' }, print: [40.09, 33.43, 18.39], stage: [1000, 40] },
+  kids: { img: { white: PIMG + '6b177a59305f30fc33101750/61520/108731/buyerMockup.jpg?camera_label=front-2', cream: PIMG + '6b177a59305f30fc33101750/71284/108731/buyerMockup.jpg?camera_label=front-2', heather: PIMG + '6b177a59305f30fc33101750/61563/108731/buyerMockup.jpg?camera_label=front-2' }, print: [44.08, 33.78, 12.10], stage: [1300, 40] },
+  onesie: { img: { white: PIMG + '6b177a873de8e0524c0c17f9/31436/67/buyerMockup.jpg?camera_label=front', cream: PIMG + '6b177a873de8e0524c0c17f9/33161/67/buyerMockup.jpg?camera_label=front', heather: PIMG + '6b177a873de8e0524c0c17f9/31417/67/buyerMockup.jpg?camera_label=front' }, print: [44.19, 30.05, 11.53], stage: [1150, 38] }
+};
+
 const CITIES = [
   { id: 'chicago', name: 'Chicago', art: 'chi', style: 'Skyline', nb: 'Wicker Park', l2: 'knows a guy', shirt: 'white', bg: '#DCEEF8' },
   { id: 'new-york', name: 'New York', art: 'nyc', style: 'Skyline', nb: 'Harlem', l2: 'block party commissioner', shirt: 'white', bg: '#FFE3D9' },
@@ -112,8 +124,13 @@ ${line2 ? `<text x="100" y="114" text-anchor="middle" font-family="'Instrument S
 // A real shirt photo with the print laid on the chest.
 function teeSVG(opts) {
   const s = SHIRTS[opts.shirt] || SHIRTS.white;
-  const label = `${(opts.nb || '').trim()} ${opts.city || ''} tee on ${s.label}`;
-  return `<div class="mock" role="img" aria-label="${esc(label)}"><img src="${s.img}" alt="" loading="lazy" decoding="async"><div class="mock-print">${printSVG(opts)}</div></div>`;
+  const kind = opts.product || 'tee';
+  const m = MOCKUPS[kind] || MOCKUPS.tee;
+  const name = (typeof PRODUCTS !== 'undefined' && PRODUCTS[kind]) ? PRODUCTS[kind].label.toLowerCase() : 'tee';
+  const label = `${(opts.nb || '').trim()} ${opts.city || ''} ${name}`;
+  const img = m.img[opts.shirt] || m.img.white;
+  const stage = opts.stage ? ` style="width:min(${m.stage[0]}px,${(m.stage[0] / 1300 * 240).toFixed(1)}vw);transform:translate(-50%,-${m.stage[1]}%)"` : '';
+  return `<div class="mock" role="img" aria-label="${esc(label)}"${stage}><img src="${img}" alt="" loading="lazy" decoding="async"><div class="mock-print" style="left:${m.print[0]}%;top:${m.print[1]}%;width:${m.print[2]}%">${printSVG(opts)}</div></div>`;
 }
 
 // ----- Hero: cycle city videos -----
@@ -171,7 +188,7 @@ const maker = (function () {
 
   function render() {
     const c = CITIES[state.city];
-    $('maker-tee').innerHTML = teeSVG({ nb: state.nb, l2: state.l2, city: (c.id === 'any-town' || c.id === 'original') ? '' : c.name, art: c.art, shirt: state.shirt });
+    $('maker-tee').innerHTML = teeSVG({ nb: state.nb, l2: state.l2, city: (c.id === 'any-town' || c.id === 'original') ? '' : c.name, art: c.art, shirt: state.shirt, product: state.product, stage: true });
     const brand = c.id === 'original';
     const p = PRODUCTS[state.product];
     $('maker-title').textContent = brand ? `CityCrisp Original ${p.label}` : `${c.name} · ${c.style} ${p.label}`;
