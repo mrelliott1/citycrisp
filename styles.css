@@ -200,3 +200,5 @@ input:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--coral);
 .handoff .fine{margin:10px 0 18px}
 .ho-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 .ho-back{border:0;background:none;color:var(--navy);font:600 15px Archivo,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
+
+@font-face{font-family:'CityCrisp Varsity';src:url('media/fonts/citycrisp-varsity.woff2') format('woff2');font-display:swap}

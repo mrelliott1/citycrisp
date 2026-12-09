@@ -17,8 +17,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F1A30'/%3E%3Cpath d='M6 24V17h3v-4h3v4h2V9h3v15h2v-9h3v3h3v6z' fill='%23FF5A3C'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=14">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800;900&family=Montserrat:wght@700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
 
@@ -109,6 +109,17 @@
         <span class="label">City design</span>
         <div class="chips" id="city-picker"></div>
         <p class="city-hint" id="city-hint" style="display:none"></p>
+      </div>
+
+      <div class="field" id="design-field" style="display:none">
+        <span class="label">Style</span>
+        <div class="chips" id="design-picker"><button type="button" class="chip city" data-design="classic">Classic</button><button type="button" class="chip city" data-design="vintage">Vintage</button></div>
+        <p class="city-hint" id="design-hint" style="display:none">Vintage is tees only for now.</p>
+      </div>
+
+      <div class="field" id="l0-field" style="display:none">
+        <div class="label-row"><label for="l0">Your state or city (top line)</label><span id="l0-count">8/20</span></div>
+        <input id="l0" type="text" maxlength="20" value="Illinois" autocomplete="off">
       </div>
 
       <div class="field">
@@ -221,6 +232,6 @@
   </div>
 </dialog>
 
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

@@ -48,6 +48,32 @@ const BUY_LINKS = {
     'original': 'https://citycrisp.printify.me/product/35741500'
   }
 };
+// Vintage designs (second style per city). Tees only for now. A city's Vintage option stays hidden
+// until its link is filled in here, so this can ship before the Printify products are published.
+const VINTAGE_LINKS = {
+  tee: {
+    'chicago': '',
+    'new-york': '',
+    'los-angeles': '',
+    'miami': '',
+    'detroit': '',
+    'any-town': ''
+  }
+};
+// Layout of each vintage print, in inches from the art's top-left corner (art is 11 in wide), matching the
+// Printify drafts: name = [top, height] of the varsity neighborhood box (10.6 in wide), line = top of the
+// line under the accent row (10.66 x 0.49 in). Any Town adds label (city/state between the top rules) and sign.
+const VINTAGE = {
+  chi: { img: 'media/vintage/chi.webp', h: 10.193, name: [0.944, 2.05], line: 10.656 },
+  nyc: { img: 'media/vintage/nyc.webp', h: 10.279, name: [0.928, 1.87], line: 10.76 },
+  la: { img: 'media/vintage/la.webp', h: 11.99, name: [0.992, 2.05], line: 12.47 },
+  det: { img: 'media/vintage/det.webp', h: 10.389, name: [1.248, 2.05], line: 10.87 },
+  mia: { img: 'media/vintage/mia.webp', h: 10.474, name: [1.024, 2.0], line: 10.95 },
+  town: { img: 'media/vintage/town.webp', h: 10.487, name: [0.784, 2.05], label: [-0.176, 0.46, 6.0], sign: [4.304, 0.99, 6.61] }
+};
+// Where the 11 in vintage print (starting 0.3 in above the art, for Any Town's label) sits on the tee photo, in %.
+const VINTAGE_PRINT = [34.38, 32.39, 31.24];
+
 // Product types offered in the personalizer. Color keys map to SHIRTS previews.
 const PRODUCTS = {
   tee: { label: 'Tee', price: 32, colors: { white: 'White', cream: 'Soft Cream', heather: 'Athletic Heather' } },
@@ -87,12 +113,12 @@ const MOCKUPS = {
 };
 
 const CITIES = [
-  { id: 'chicago', name: 'Chicago', art: 'chi', style: 'Skyline', nb: 'Wicker Park', l2: 'knows a guy', shirt: 'white', bg: '#DCEEF8' },
-  { id: 'new-york', name: 'New York', art: 'nyc', style: 'Skyline', nb: 'Harlem', l2: 'block party commissioner', shirt: 'white', bg: '#FFE3D9' },
-  { id: 'los-angeles', name: 'Los Angeles', art: 'palms', style: 'Palms', nb: 'Silver Lake', l2: 'brunch committee', shirt: 'cream', bg: '#FFF1C9' },
-  { id: 'miami', name: 'Miami', art: 'palms', style: 'Palms', nb: 'Little Havana', l2: 'born & raised', shirt: 'white', bg: '#E3EFE6' },
-  { id: 'detroit', name: 'Detroit', art: 'det', style: 'Skyline', nb: 'Corktown', l2: 'resident since 2014', shirt: 'heather', bg: '#ECE6F6' },
-  { id: 'any-town', name: 'Any Town', art: 'type', style: 'Classic', nb: 'Naperville', l2: 'local legend', shirt: 'white', bg: '#F2EAD8' },
+  { id: 'chicago', vintage: 'chi', name: 'Chicago', art: 'chi', style: 'Skyline', nb: 'Wicker Park', l2: 'knows a guy', shirt: 'white', bg: '#DCEEF8' },
+  { id: 'new-york', vintage: 'nyc', name: 'New York', art: 'nyc', style: 'Skyline', nb: 'Harlem', l2: 'block party commissioner', shirt: 'white', bg: '#FFE3D9' },
+  { id: 'los-angeles', vintage: 'la', name: 'Los Angeles', art: 'palms', style: 'Palms', nb: 'Silver Lake', l2: 'brunch committee', shirt: 'cream', bg: '#FFF1C9' },
+  { id: 'miami', vintage: 'mia', name: 'Miami', art: 'palms', style: 'Palms', nb: 'Little Havana', l2: 'born & raised', shirt: 'white', bg: '#E3EFE6' },
+  { id: 'detroit', vintage: 'det', name: 'Detroit', art: 'det', style: 'Skyline', nb: 'Corktown', l2: 'resident since 2014', shirt: 'heather', bg: '#ECE6F6' },
+  { id: 'any-town', vintage: 'town', name: 'Any Town', art: 'type', style: 'Classic', nb: 'Naperville', l2: 'local legend', shirt: 'white', bg: '#F2EAD8' },
   { id: 'original', name: 'CityCrisp Original', art: 'brand', style: 'Any city', nb: 'Chicago', l2: 'logan square', shirt: 'white', bg: '#FBE4DF' }
 ];
 
@@ -122,6 +148,34 @@ ${line2 ? `<text x="100" y="114" text-anchor="middle" font-family="'Instrument S
 </svg>`;
 }
 
+// Text width per 1 unit of font size, measured with the real web fonts once they load.
+const measureCtx = document.createElement('canvas').getContext('2d');
+function textRatio(text, font, spacing) {
+  measureCtx.font = `100px ${font}`;
+  return measureCtx.measureText(text).width / 100 + spacing * Math.max(text.length - 1, 0);
+}
+// One fit-to-box text line, like Printify's text boxes: as big as the box height allows, shrunk to fit its width.
+function fitText(text, x, top, h, w, kind) {
+  if (!text) return '';
+  const varsity = kind === 'varsity';
+  const font = varsity ? "'CityCrisp Varsity', 'Archivo', sans-serif" : "'Montserrat', 'Archivo', sans-serif";
+  const spacing = varsity ? 0 : 0.14;
+  const fs = Math.min(varsity ? h * 0.95 : h * 0.68, w / textRatio(text, varsity ? '"CityCrisp Varsity"' : '700 "Montserrat"', spacing));
+  const y = top + h / 2 + fs * (varsity ? 0.806 : 0.7) / 2;
+  return `<text x="${x}" y="${y.toFixed(3)}" text-anchor="middle" font-family="${font}" font-weight="${varsity ? 400 : 700}" font-size="${fs.toFixed(3)}"${spacing ? ` letter-spacing="${(fs * spacing).toFixed(3)}"` : ''} fill="#141414">${esc(text)}</text>`;
+}
+// The vintage chest print: the art plus live text where the Printify product puts it.
+function vintageSVG({ vintage, nb, l2, l0 }) {
+  const v = VINTAGE[vintage];
+  const up = (t) => (t || '').trim().toUpperCase();
+  const bottom = Math.max(v.h, (v.line || 0) + 0.6) + 0.1;
+  let txt = fitText(up(nb) || 'YOUR NEIGHBORHOOD', 5.5, v.name[0], v.name[1], 10.6, 'varsity');
+  if (v.line) txt += fitText(up(l2), 5.5, v.line, 0.49, 10.66, 'caps');
+  if (v.label) txt += fitText(up(l0) || 'HOMETOWN', 5.5, v.label[0], v.label[1], v.label[2], 'caps');
+  if (v.sign) txt += fitText(up(l2), 5.5, v.sign[0], v.sign[1], v.sign[2], 'varsity');
+  return `<svg viewBox="0 -0.3 11 ${(bottom + 0.3).toFixed(3)}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><image href="${v.img}" x="0" y="0" width="11" height="${v.h}"/>${txt}</svg>`;
+}
+
 // A real shirt photo with the print laid on the chest.
 function teeSVG(opts) {
   const s = SHIRTS[opts.shirt] || SHIRTS.white;
@@ -131,7 +185,8 @@ function teeSVG(opts) {
   const label = `${(opts.nb || '').trim()} ${opts.city || ''} ${name}`;
   const img = m.img[opts.shirt] || m.img.white;
   const stage = opts.stage ? ` style="width:min(${m.stage[0]}px,${(m.stage[0] / 1300 * 240).toFixed(1)}vw);transform:translate(-50%,-${m.stage[1]}%)"` : '';
-  return `<div class="mock" role="img" aria-label="${esc(label)}"${stage}><img src="${img}" alt="" loading="lazy" decoding="async"><div class="mock-print" style="left:${m.print[0]}%;top:${m.print[1]}%;width:${m.print[2]}%">${printSVG(opts)}</div></div>`;
+  const pr = opts.design === 'vintage' ? VINTAGE_PRINT : m.print;
+  return `<div class="mock" role="img" aria-label="${esc(label)}"${stage}><img src="${img}" alt="" loading="lazy" decoding="async"><div class="mock-print" style="left:${pr[0]}%;top:${pr[1]}%;width:${pr[2]}%">${opts.design === 'vintage' ? vintageSVG(opts) : printSVG(opts)}</div></div>`;
 }
 
 // ----- Hero: cycle city videos -----
@@ -178,9 +233,10 @@ function teeSVG(opts) {
 
 // ----- Personalizer -----
 const maker = (function () {
-  const state = { city: 0, nb: 'Logan Square', l2: 'street ball legend', shirt: 'white', product: 'tee' };
+  const state = { city: 0, nb: 'Logan Square', l2: 'street ball legend', l0: 'Illinois', shirt: 'white', product: 'tee', design: 'classic' };
   const $ = (id) => document.getElementById(id);
-  const nb = $('nb'), l2 = $('l2');
+  const nb = $('nb'), l2 = $('l2'), l0 = $('l0');
+  const hasVintage = (c) => Boolean(c.vintage && VINTAGE_LINKS.tee[c.id]);
 
   $('city-picker').innerHTML = CITIES.map((c, n) => `<button type="button" class="chip city" data-n="${n}">${esc(c.name)}</button>`).join('');
   $('ideas').innerHTML = IDEAS.slice(0, 6).map((t) => `<button type="button" class="chip" data-idea="${esc(t)}">${esc(t)}</button>`).join('');
@@ -189,10 +245,19 @@ const maker = (function () {
 
   function render() {
     const c = CITIES[state.city];
-    $('maker-tee').innerHTML = teeSVG({ nb: state.nb, l2: state.l2, city: (c.id === 'any-town' || c.id === 'original') ? '' : c.name, art: c.art, shirt: state.shirt, product: state.product, stage: true });
+    const vint = state.design === 'vintage' && hasVintage(c);
+    if (vint) state.product = 'tee';
+    $('maker-tee').innerHTML = teeSVG({ nb: state.nb, l2: state.l2, l0: state.l0, city: (c.id === 'any-town' || c.id === 'original') ? '' : c.name, art: c.art, vintage: c.vintage, design: vint ? 'vintage' : 'classic', shirt: state.shirt, product: state.product, stage: true });
     const brand = c.id === 'original';
     const p = PRODUCTS[state.product];
-    $('maker-title').textContent = brand ? `CityCrisp Original ${p.label}` : `${c.name} · ${c.style} ${p.label}`;
+    $('maker-title').textContent = brand ? `CityCrisp Original ${p.label}` : `${c.name} · ${vint ? 'Vintage' : c.style} ${p.label}`;
+    $('design-field').style.display = hasVintage(c) ? '' : 'none';
+    $('design-hint').style.display = vint ? '' : 'none';
+    document.querySelectorAll('#design-picker .chip').forEach((b) => b.classList.toggle('is-on', b.dataset.design === (vint ? 'vintage' : 'classic')));
+    document.querySelectorAll('#product-picker .chip').forEach((b) => { b.style.display = (vint && b.dataset.product !== 'tee') ? 'none' : ''; });
+    const vtown = vint && c.id === 'any-town';
+    $('l0-field').style.display = vtown ? '' : 'none';
+    $('l0-count').textContent = `${state.l0.length}/20`;
     $('maker-price').textContent = `$${p.price}`;
     $('buy').textContent = `Continue to personalize & checkout · $${p.price}`;
     $('color-label').textContent = `${{ crew: 'Sweatshirt', hoodie: 'Sweatshirt', onesie: 'Onesie' }[state.product] || 'Shirt'} color · ${p.colors[state.shirt]}`;
@@ -202,16 +267,22 @@ const maker = (function () {
     document.querySelector('label[for="nb"]').textContent = brand ? 'Your city' : town ? 'Your town or neighborhood' : 'Your neighborhood';
     $('city-hint').textContent = town ? "Not one of our cities? Any Town puts your town or neighborhood front and center. No skyline needed." : brand ? 'Our CITYCRISP wordmark with your city under it, plus an optional neighborhood line.' : '';
     $('city-hint').style.display = (town || brand) ? '' : 'none';
-    document.querySelector('label[for="l2"]').textContent = brand ? 'Your neighborhood (optional)' : 'Second line (optional)';
+    document.querySelector('label[for="l2"]').textContent = brand ? 'Your neighborhood (optional)' : vtown ? 'Your sign line (optional)' : 'Second line (optional)';
     $('ideas-wrap').style.display = brand ? 'none' : '';
-    l2.maxLength = brand ? 24 : 28;
-    $('nb-count').textContent = `${state.nb.length}/18`;
-    $('l2-count').textContent = `${state.l2.length}/${brand ? 24 : 28}`;
+    const l2Max = brand ? 24 : vtown ? 20 : vint ? 30 : 28;
+    const nbMax = vint ? 22 : 18;
+    l2.maxLength = l2Max; nb.maxLength = nbMax;
+    if (state.l2.length > l2Max) { state.l2 = state.l2.slice(0, l2Max); l2.value = state.l2; }
+    if (state.nb.length > nbMax) { state.nb = state.nb.slice(0, nbMax); nb.value = state.nb; }
+    $('nb-count').textContent = `${state.nb.length}/${nbMax}`;
+    $('l2-count').textContent = `${state.l2.length}/${l2Max}`;
     document.querySelectorAll('#city-picker .chip').forEach((b) => b.classList.toggle('is-on', Number(b.dataset.n) === state.city));
     document.querySelectorAll('.swatch').forEach((b) => b.classList.toggle('is-on', b.dataset.shirt === state.shirt));
   }
 
-  nb.addEventListener('input', () => { state.nb = nb.value.slice(0, 18); render(); });
+  nb.addEventListener('input', () => { state.nb = nb.value.slice(0, nb.maxLength); render(); });
+  l0.addEventListener('input', () => { state.l0 = l0.value.slice(0, 20); render(); });
+  $('design-picker').addEventListener('click', (e) => { const b = e.target.closest('[data-design]'); if (b) { state.design = b.dataset.design; render(); } });
   l2.addEventListener('input', () => { state.l2 = l2.value.slice(0, l2.maxLength); render(); });
   function pickCity(n) {
     const mode = (i) => ({ original: 'brand', 'any-town': 'town' })[CITIES[i].id] || 'city';
@@ -235,13 +306,16 @@ const maker = (function () {
   // Printify's checkout can't be pre-filled, so show exactly what to pick and type before sending people there.
   const dlg = $('handoff');
   $('buy').addEventListener('click', (e) => {
-    const link = BUY_LINKS[state.product][CITIES[state.city].id];
+    const c = CITIES[state.city];
+    const vint = state.design === 'vintage' && hasVintage(c);
+    const link = vint ? VINTAGE_LINKS.tee[c.id] : BUY_LINKS[state.product][c.id];
     if (!link) return;
     e.preventDefault();
     const p = PRODUCTS[state.product];
     const nbLabel = document.querySelector('label[for="nb"]').textContent;
     const l2Label = document.querySelector('label[for="l2"]').textContent.replace(/\s*\(optional\)/i, '').replace('Second line', 'Your line');
     const rows = [[nbLabel, state.nb.trim()]];
+    if (vint && c.id === 'any-town' && state.l0.trim()) rows.unshift(['Your state or city', state.l0.trim()]);
     if (state.l2.trim()) rows.push([l2Label, state.l2.trim()]);
     $('handoff-color').textContent = p.colors[state.shirt];
     $('handoff-rows').innerHTML = rows.map(([k, v], i) => `<div class="ho-row"><div><span class="ho-k">${esc(k)}</span><span class="ho-v">${esc(v)}</span></div><button type="button" class="ho-copy" data-i="${i}">Copy</button></div>`).join('');
@@ -255,6 +329,7 @@ const maker = (function () {
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 
   render();
+  if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('100px "CityCrisp Varsity"'), document.fonts.load('700 100px "Montserrat"')]).then(render).catch(() => {});
   return { setCity: pickCity };
 })();
 
