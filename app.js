@@ -189,19 +189,34 @@ function teeSVG(opts) {
   return `<div class="mock" role="img" aria-label="${esc(label)}"${stage}><img src="${img}" alt="" loading="lazy" decoding="async"><div class="mock-print" style="left:${pr[0]}%;top:${pr[1]}%;width:${pr[2]}%">${opts.design === 'vintage' ? vintageSVG(opts) : printSVG(opts)}</div></div>`;
 }
 
-// ----- Hero: cycle city videos -----
+// One shirt photo carrying both prints (classic and vintage) so they can cross-fade.
+function teeDuo(opts, showVintage) {
+  const m = MOCKUPS.tee;
+  const img = m.img[opts.shirt] || m.img.white;
+  const label = `${(opts.nb || '').trim()} ${opts.city || ''} tee`;
+  const p = m.print, v = VINTAGE_PRINT;
+  return `<div class="mock duo${showVintage ? ' show-v' : ''}" role="img" aria-label="${esc(label)}"><img src="${img}" alt="" loading="lazy" decoding="async">`
+    + `<div class="mock-print p-classic" style="left:${p[0]}%;top:${p[1]}%;width:${p[2]}%">${printSVG(opts)}</div>`
+    + `<div class="mock-print p-vintage" style="left:${v[0]}%;top:${v[1]}%;width:${v[2]}%">${vintageSVG(opts)}</div></div>`;
+}
+const motionOK = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fontsReady = (document.fonts && document.fonts.load)
+  ? Promise.all([document.fonts.load('100px "CityCrisp Varsity"'), document.fonts.load('700 100px "Montserrat"')]).catch(() => {})
+  : Promise.resolve();
+
+// ----- Hero: cycle city videos, each showing the classic print, then the vintage one -----
 (function hero() {
   const vids = [...document.querySelectorAll('.hero-vid')];
   const scenes = [
-    { label: 'CHICAGO', name: 'Chicago', art: 'chi', nb: 'Logan Square', l2: 'street ball legend', shirt: 'white' },
-    { label: 'NEW YORK', name: 'New York', art: 'nyc', nb: 'Astoria', l2: 'unofficial mayor', shirt: 'white' },
-    { label: 'LOS ANGELES', name: 'Los Angeles', art: 'palms', nb: 'Echo Park', l2: 'born & raised', shirt: 'cream' },
-    { label: 'MIAMI', name: 'Miami', art: 'palms', nb: 'Little Havana', l2: 'resident since 2009', shirt: 'white' }
+    { label: 'CHICAGO', name: 'Chicago', art: 'chi', vintage: 'chi', nb: 'Logan Square', l2: 'street ball legend', shirt: 'white' },
+    { label: 'NEW YORK', name: 'New York', art: 'nyc', vintage: 'nyc', nb: 'Astoria', l2: 'unofficial mayor', shirt: 'white' },
+    { label: 'LOS ANGELES', name: 'Los Angeles', art: 'palms', vintage: 'la', nb: 'Echo Park', l2: 'born & raised', shirt: 'cream' },
+    { label: 'MIAMI', name: 'Miami', art: 'palms', vintage: 'mia', nb: 'Little Havana', l2: 'resident since 2009', shirt: 'white' }
   ];
   const cityEl = document.getElementById('hero-city');
   const teeEl = document.getElementById('hero-tee');
   const nameEl = document.getElementById('hero-tee-name');
-  let i = 0;
+  let i = 0, vintage = false;
   function show(n) {
     vids.forEach((v, k) => {
       if (k === n) { v.classList.add('is-on'); v.play().catch(() => {}); }
@@ -210,24 +225,49 @@ function teeSVG(opts) {
     const s = scenes[n];
     cityEl.textContent = s.label;
     nameEl.textContent = s.name + ' tee';
-    teeEl.innerHTML = teeSVG({ nb: s.nb, l2: s.l2, city: s.name, art: s.art, shirt: s.shirt });
+    teeEl.innerHTML = teeDuo({ nb: s.nb, l2: s.l2, city: s.name, art: s.art, vintage: s.vintage, shirt: s.shirt }, false);
+  }
+  function flip() {
+    const d = teeEl.querySelector('.duo');
+    if (d) d.classList.toggle('show-v', vintage);
+    nameEl.textContent = scenes[i].name + (vintage ? ' vintage tee' : ' tee');
   }
   show(0);
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduce) setInterval(() => { i = (i + 1) % scenes.length; show(i); }, 6000);
+  fontsReady.then(() => show(i));
+  // Every 3 s: classic -> vintage, then the next city (classic).
+  if (motionOK) setInterval(() => {
+    if (!vintage) { vintage = true; flip(); }
+    else { vintage = false; i = (i + 1) % scenes.length; show(i); }
+  }, 3000);
 })();
 
-// ----- City grid -----
+// ----- City grid: cards cross-fade between the classic and vintage designs -----
 (function grid() {
   const el = document.getElementById('city-grid');
-  el.innerHTML = CITIES.map((c, n) => `
+  let vintage = false;
+  function draw() {
+    el.innerHTML = CITIES.map((c, n) => {
+      const opts = { nb: c.nb, l2: c.l2, l0: 'Illinois', city: (c.id === 'any-town' || c.id === 'original') ? '' : c.name, art: c.art, vintage: c.vintage, shirt: c.shirt };
+      const both = c.vintage && VINTAGE_LINKS.tee[c.id];
+      const tag = c.id === 'any-town' ? 'Any town on the map' : both ? `${c.style} or Vintage` : c.style;
+      return `
     <a class="city-card" href="#try" data-city="${n}" style="background:${c.bg}">
-      ${teeSVG({ nb: c.nb, l2: c.l2, city: (c.id === 'any-town' || c.id === 'original') ? '' : c.name, art: c.art, shirt: c.shirt })}
-      <div class="city-card-row"><strong>${esc(c.name)}</strong><span>${c.id === 'any-town' ? 'Any town on the map' : c.style} · $32</span></div>
-    </a>`).join('');
+      ${both ? teeDuo(opts, vintage) : teeSVG(opts)}
+      <div class="city-card-row"><strong>${esc(c.name)}</strong><span>${tag} · $32</span></div>
+    </a>`;
+    }).join('');
+  }
+  draw();
+  fontsReady.then(draw);
+  if (motionOK) setInterval(() => {
+    vintage = !vintage;
+    el.querySelectorAll('.duo').forEach((d) => d.classList.toggle('show-v', vintage));
+  }, 3500);
   el.addEventListener('click', (e) => {
     const card = e.target.closest('[data-city]');
-    if (card) maker.setCity(Number(card.dataset.city));
+    if (!card) return;
+    maker.setCity(Number(card.dataset.city));
+    maker.setDesign(card.querySelector('.duo.show-v') ? 'vintage' : 'classic');
   });
 })();
 
@@ -330,7 +370,7 @@ const maker = (function () {
 
   render();
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('100px "CityCrisp Varsity"'), document.fonts.load('700 100px "Montserrat"')]).then(render).catch(() => {});
-  return { setCity: pickCity };
+  return { setCity: pickCity, setDesign: (d) => { state.design = d; render(); } };
 })();
 
 // ----- Email signup -----
