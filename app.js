@@ -52,12 +52,12 @@ const BUY_LINKS = {
 // until its link is filled in here, so this can ship before the Printify products are published.
 const VINTAGE_LINKS = {
   tee: {
-    'chicago': '',
-    'new-york': '',
-    'los-angeles': '',
-    'miami': '',
-    'detroit': '',
-    'any-town': ''
+    'chicago': 'https://citycrisp.printify.me/product/35858469',
+    'new-york': 'https://citycrisp.printify.me/product/35858486',
+    'los-angeles': 'https://citycrisp.printify.me/product/35858491',
+    'miami': 'https://citycrisp.printify.me/product/35858515',
+    'detroit': 'https://citycrisp.printify.me/product/35858503',
+    'any-town': 'https://citycrisp.printify.me/product/35858527'
   }
 };
 // Layout of each vintage print, in inches from the art's top-left corner (art is 11 in wide), matching the
