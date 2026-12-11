@@ -184,7 +184,9 @@ function teeSVG(opts) {
   const name = (typeof PRODUCTS !== 'undefined' && PRODUCTS[kind]) ? PRODUCTS[kind].label.toLowerCase() : 'tee';
   const label = `${(opts.nb || '').trim()} ${opts.city || ''} ${name}`;
   const img = m.img[opts.shirt] || m.img.white;
-  const stage = opts.stage ? ` style="width:min(${m.stage[0]}px,${(m.stage[0] / 1300 * 240).toFixed(1)}vw);transform:translate(-50%,-${m.stage[1]}%)"` : '';
+  // The vintage print is much taller than the classic one, so zoom out a little and center on it.
+  const st = opts.design === 'vintage' ? [1150, 51] : m.stage;
+  const stage = opts.stage ? ` style="width:min(${st[0]}px,${(st[0] / 1300 * 240).toFixed(1)}vw);transform:translate(-50%,-${st[1]}%)"` : '';
   const pr = opts.design === 'vintage' ? VINTAGE_PRINT : m.print;
   return `<div class="mock" role="img" aria-label="${esc(label)}"${stage}><img src="${img}" alt="" loading="lazy" decoding="async"><div class="mock-print" style="left:${pr[0]}%;top:${pr[1]}%;width:${pr[2]}%">${opts.design === 'vintage' ? vintageSVG(opts) : printSVG(opts)}</div></div>`;
 }
